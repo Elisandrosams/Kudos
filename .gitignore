@@ -1,0 +1,7 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# Your connection string lives here. It must never reach GitHub.
+.env*.local
