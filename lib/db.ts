@@ -66,6 +66,9 @@ function timed(db: postgres.Sql): Sql {
   const run = (first: TemplateStringsArray | readonly (string | number)[], ...values: unknown[]) => {
     if (!("raw" in first)) return db(first as (string | number)[]);
     const load = pageLoad();
+    // Where your code sent the query, so an error points at your line, not this file.
+    const site: { stack?: string } = {};
+    Error.captureStackTrace(site, run);
     const started = performance.now();
     const done = () => {
       load.ms += performance.now() - started;
@@ -78,6 +81,10 @@ function timed(db: postgres.Sql): Sql {
       },
       (error) => {
         done();
+        if (error instanceof Error && site.stack) {
+          const stack = `${error.name}: ${error.message}${site.stack.slice(site.stack.indexOf("\n"))}`;
+          Object.defineProperty(error, "stack", { value: stack, configurable: true });
+        }
         throw error;
       },
     );
