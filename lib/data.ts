@@ -89,3 +89,38 @@ export async function getPostsFrom(handles: string[]) {
 }
 
 // ── Kudos: find and count posts ends here ──
+
+// ── Kudos: people and posts ──
+
+// The Switch user menu in the sidebar lists everyone this returns.
+// It's written for you.
+export async function getUsers() {
+  return sql`
+    SELECT id, handle
+    FROM users
+    ORDER BY id
+  `;
+}
+
+// The top of a person's page, like /ada.
+// TODO: return the person with this handle, as { id, handle, name }.
+// When nobody has this handle, return null, and the page says User not found.
+export async function getUser(handle: string) {
+  return sample.user(handle);
+}
+
+// The box at the top of the feed calls this with what you typed.
+// TODO: save a post with this body, by the member who's signed in, and
+// return { id } with the new post's id.
+export async function createPost(body: string) {
+  return { error: "Posting isn't set up yet" };
+}
+
+// A post's Delete button calls this with the post's id.
+// TODO: remove the post with this id, but only if it's the signed-in
+// member's own, and return how many rows were removed.
+export async function deletePost(id: number) {
+  return 1;
+}
+
+// ── Kudos: people and posts ends here ──
