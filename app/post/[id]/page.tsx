@@ -1,5 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import { PostCard } from "@/components/PostList";
+import Shell from "@/components/Shell";
 import { getPost } from "@/lib/data";
 
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
@@ -11,13 +12,13 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const post = isId ? await getPost(postId) : null;
 
   return (
-    <>
+    <Shell>
       <PageHeader title="Post" />
       {post ? (
         <PostCard post={post} />
       ) : (
         <p className="px-5 py-5 text-stone-500">This post doesn&apos;t exist</p>
       )}
-    </>
+    </Shell>
   );
 }

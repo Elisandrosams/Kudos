@@ -10,7 +10,17 @@
 import "server-only";
 import postgres from "postgres";
 
-type Sql = (query: TemplateStringsArray, ...values: unknown[]) => Promise<any[]>;
+// What a query gives back: its rows, plus how many rows a write changed.
+type Rows = any[] & { count: number };
+// What sql(list) gives back: a list to put after IN, like IN ${sql(handles)}.
+type List = { readonly __list: true };
+
+export type Sql = {
+  (query: TemplateStringsArray, ...values: unknown[]): Promise<Rows>;
+  (list: readonly (string | number)[]): List;
+  begin<T>(work: (sql: Sql) => Promise<T>): Promise<T>;
+  end(): Promise<void>;
+};
 
 function connect(): Sql {
   try {
@@ -18,10 +28,29 @@ function connect(): Sql {
     if (!url) {
       throw new Error("No DATABASE_URL. Add it to .env.local, then restart npm run dev.");
     }
-    return postgres(url, { prepare: false, max: 3, idle_timeout: 20 }) as unknown as Sql;
+    return postgres(url, {
+      prepare: false,
+      max: 3,
+      idle_timeout: 20,
+      types: {
+        // COUNT and SUM give a bigint and AVG a numeric. Read both as numbers.
+        bigint: { to: 20, from: [20], serialize: String, parse: Number },
+        numeric: { to: 1700, from: [1700], serialize: String, parse: Number },
+        // Postgres saves `now()` in UTC, so read a timestamp as UTC.
+        timestamp: {
+          to: 1114,
+          from: [1114],
+          serialize: (date: Date) => date.toISOString(),
+          parse: (text: string) => new Date(text.replace(" ", "T") + "Z"),
+        },
+      },
+    }) as unknown as Sql;
   } catch (error) {
     // A missing or broken connection string fails each query, not the whole app.
-    return () => Promise.reject(error);
+    const fail = (() => Promise.reject(error)) as unknown as Sql;
+    fail.begin = () => Promise.reject(error);
+    fail.end = async () => {};
+    return fail;
   }
 }
 
