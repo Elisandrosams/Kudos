@@ -33,3 +33,59 @@ export async function getPost(id: number) {
 }
 
 // ── Kudos: real posts ends here ──
+
+// ── Kudos: find and count posts ──
+// Each function below returns sample data until you write its query.
+
+// The number of posts at the top of a person's page.
+// TODO: return how many posts this person has, counted by Postgres.
+export async function countPostsBy(handle: string) {
+  return sample.number(3);
+}
+
+// Search, on /search?q=SQL. `q` is what the member typed.
+// TODO: return the posts with q anywhere in their body, in capitals or not,
+// newest first.
+export async function searchPosts(q: string) {
+  return sample.posts;
+}
+
+// The Popular box beside the feed.
+// TODO: return every post with 150 likes or more, most liked first.
+export async function getPopular() {
+  return sample.posts;
+}
+
+// The Top posts box on a person's page.
+// TODO: return this person's posts with 100 likes or more, most liked first.
+export async function getTopPostsBy(handle: string) {
+  return sample.posts;
+}
+
+// The likes on a person's page.
+// TODO: return the likes on all of this person's posts, added up by Postgres.
+export async function getLikesTotal(handle: string) {
+  return sample.number(42);
+}
+
+// The average on a person's page.
+// TODO: return the average likes of this person's posts, worked out by Postgres.
+export async function getAverageLikes(handle: string) {
+  return sample.number(14);
+}
+
+// The Members box, and the buttons above the feed.
+// TODO: return one row for each handle, with how many posts it has, as
+// { handle, count }, sorted by handle from a to z.
+export async function getPostCounts() {
+  return sample.counts;
+}
+
+// The feed when buttons above it are pressed, like /?from=ada,fay.
+// `handles` is the list of handles pressed, like ["ada", "fay"].
+// TODO: return the posts by anyone in the list, newest first.
+export async function getPostsFrom(handles: string[]) {
+  return sample.posts;
+}
+
+// ── Kudos: find and count posts ends here ──
