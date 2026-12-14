@@ -2,8 +2,8 @@
 // What the buttons and forms on Kudos do. You don't need to change this file.
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { addComment, createPost, deletePost } from "@/lib/data";
-import { signInAs } from "@/lib/session";
+import { addComment, createPost, createUser, deleteAccount, deletePost } from "@/lib/data";
+import { getMe, signInAs, signOut } from "@/lib/session";
 
 export async function switchUser(id: number, handle: string) {
   await signInAs({ id, handle });
@@ -24,5 +24,22 @@ export async function removePost(id: number): Promise<{ error?: string }> {
 
 export async function comment(postId: number, body: string) {
   await addComment(postId, body.trim());
+  refresh();
+}
+
+// Signs the new member in, the way Switch user does, and opens the feed.
+export async function signUp(handle: string, name: string): Promise<{ error?: string }> {
+  const result: { id?: number; error?: string } = await createUser(handle, name);
+  if (result.id === undefined) return { error: result.error ?? "Something went wrong" };
+  await signInAs({ id: result.id, handle });
+  redirect("/");
+}
+
+// Signs you back in as you, but only once the account is gone: if
+// deleteAccount throws, you stay signed in as who you were.
+export async function deleteMyAccount() {
+  const me = await getMe();
+  await deleteAccount(me.id);
+  await signOut();
   refresh();
 }
