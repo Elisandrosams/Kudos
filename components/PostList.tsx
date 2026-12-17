@@ -1,19 +1,13 @@
 import Link from "next/link";
-import type { Post } from "@/lib/data";
+import Avatar from "@/components/Avatar";
+import SampleTag from "@/components/SampleTag";
+import type { Post } from "@/lib/types";
 
 const formatDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 // "today" for posts made today, otherwise a short date like "Nov 1".
-function when(date: Date) {
+export function when(date: Date) {
   return date.toDateString() === new Date().toDateString() ? "today" : formatDate.format(date);
-}
-
-function Avatar({ handle }: { handle: string }) {
-  return (
-    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-stone-300 text-lg font-semibold text-white">
-      {handle.charAt(0).toUpperCase()}
-    </div>
-  );
 }
 
 function Heart() {
@@ -37,18 +31,20 @@ export function PostCard({ post }: { post: Post }) {
           </Link>
           <span className="text-stone-400">· {when(post.created_at)}</span>
           {post.sample && (
-            <span className="ml-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800">
-              sample data
+            <span className="ml-1">
+              <SampleTag />
             </span>
           )}
         </div>
         <Link href={`/post/${post.id}`} className="mt-1 block break-words text-stone-800 md:text-lg">
           {post.body}
         </Link>
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-stone-500">
-          <Heart />
-          {post.likes}
-        </p>
+        <div className="mt-2 flex items-center gap-4 text-sm text-stone-500">
+          <span className="flex items-center gap-1.5">
+            <Heart />
+            {post.likes}
+          </span>
+        </div>
       </div>
     </article>
   );

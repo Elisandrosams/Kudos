@@ -2,8 +2,8 @@
 
 A small site where members of the Code & Coffee meetup post their wins.
 
-Every page is built. The posts on them are sample data until you connect Kudos
-to your own Postgres database and write its queries in SQL.
+Every page is built. Its data is sample data until you connect Kudos to your
+own Postgres database and write its queries in SQL.
 
 ## Run it
 
@@ -16,10 +16,26 @@ Then open [localhost:3000](http://localhost:3000).
 
 ## Where you work
 
-- `lib/data.ts`: the three functions every page gets its posts from. This is
-  the only file you change.
+- `lib/data.ts`: the functions every page gets its data from. You write their
+  queries here.
 - `.env.local`: you make this file, with one line, `DATABASE_URL=` followed by
   your connection string. Git ignores it, so it never reaches GitHub.
 
 `lib/db.ts` gives you `sql`, which sends a query to your database. The badge at
 the bottom of every page says whether Kudos can reach it.
+
+## Each new project
+
+Kudos grows one project at a time. Each project starts by bringing in its new
+pages from this repository, which your copy calls `upstream`. Save your work
+first, then pull the project's checkpoint, like this one for the second project:
+
+```bash
+git add -A
+git commit -m "Before the next project"
+git pull --no-rebase --no-edit upstream checkpoint-2
+npm install
+```
+
+The pull adds new pages and new functions to the end of `lib/data.ts`. It never
+changes a function you've written.
