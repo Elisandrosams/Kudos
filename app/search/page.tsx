@@ -25,6 +25,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <PostList posts={posts} />
         </section>
       )}
+      {q !== "" && posts.length === 0 && (
+        <p className="text-center text-stone-500">No posts match</p>
+      )}
     </Shell>
   );
 }
