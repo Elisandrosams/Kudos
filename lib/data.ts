@@ -231,20 +231,36 @@ export async function deletePost(id: number) {
 // TODO: return this post's comments, oldest first, each with its id, its
 // author's handle, its body and its created_at.
 export async function getComments(postId: number) {
-  return sample.comments;
+  const rows = await sql`
+    SELECT comments.id, users.handle, comments.body, comments.created_at
+    FROM comments
+    JOIN users ON comments.user_id = users.id
+    WHERE comments.post_id = ${postId}
+    ORDER BY comments.created_at, comments.id 
+  `;
+  return rows
 }
 
 // The Comment button under a post calls this with what you typed.
 // TODO: save a comment with this body, on this post, by the member who's
 // signed in.
 export async function addComment(postId: number, body: string) {
-  // Saves nothing yet.
+  const me = await getMe();
+  await sql`
+    INSERT INTO comments (post_id, body, user_id)
+    VALUES (${postId}, ${body}, ${me.id})
+  `;
 }
 
 // The 💬 number on each card on the feed.
 // TODO: return how many comments this post has, counted by Postgres.
 export async function countComments(postId: number) {
-  return sample.number(2);
+  const rows = await sql`
+    SELECT count(*)
+    FROM comments
+    WHERE post_id = ${postId}
+  `;
+  return rows[0].count;
 }
 
 // ── Kudos: comments ends here ──
