@@ -35,6 +35,8 @@ function connect(): Sql {
     }
     const db = postgres(url, {
       prepare: false,
+      // Skip the helper's own query for array types, which Kudos doesn't use.
+      fetch_types: false,
       max: 3,
       idle_timeout: 20,
       types: {
