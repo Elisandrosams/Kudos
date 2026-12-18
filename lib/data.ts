@@ -224,3 +224,27 @@ export async function deletePost(id: number) {
 }
 
 // ── Kudos: people and posts ends here ──
+
+// ── Kudos: comments ──
+
+// The comments under a post, on its page.
+// TODO: return this post's comments, oldest first, each with its id, its
+// author's handle, its body and its created_at.
+export async function getComments(postId: number) {
+  return sample.comments;
+}
+
+// The Comment button under a post calls this with what you typed.
+// TODO: save a comment with this body, on this post, by the member who's
+// signed in.
+export async function addComment(postId: number, body: string) {
+  // Saves nothing yet.
+}
+
+// The 💬 number on each card on the feed.
+// TODO: return how many comments this post has, counted by Postgres.
+export async function countComments(postId: number) {
+  return sample.number(2);
+}
+
+// ── Kudos: comments ends here ──
