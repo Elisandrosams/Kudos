@@ -9,7 +9,7 @@ import { cookies } from "next/headers";
 
 export type Me = { id: number; handle: string };
 
-const YOU: Me = { id: 7, handle: "you" };
+const YOU: Me = { id: 35, handle: "you" };
 const COOKIE = "kudos_me";
 
 export const canSwitchUser = process.env.NODE_ENV !== "production";

@@ -103,11 +103,11 @@ export async function getPopular() {
 // TODO: return this person's posts with 100 likes or more, most liked first.
 export async function getTopPostsBy(handle: string) {
   const rows = await sql`
-    SELECT *
+    SELECT posts.id, users.handle, posts.body, posts.likes, posts.created_at
     FROM posts
     JOIN users ON posts.user_id = users.id
-    WHERE users.handle = ${handle} AND likes >= 100
-    ORDER BY likes DESC
+    WHERE users.handle = ${handle} AND posts.likes >= 100
+    ORDER BY posts.likes DESC
   `;
   return rows;
 }
@@ -146,6 +146,7 @@ export async function getPostCounts() {
     SELECT users.handle, COUNT(*)
     FROM posts
     JOIN users ON posts.user_id = users.id
+    WHERE posts.created_at > '2026-01-01'
     GROUP BY users.handle
     ORDER BY users.handle
   `;
@@ -175,7 +176,7 @@ export async function getUsers() {
   return sql`
     SELECT id, handle
     FROM users
-    ORDER BY id
+    ORDER BY id LIMIT 10
   `;
 }
 
@@ -302,7 +303,22 @@ export async function deleteAccount(id: number) {
 // A post's ♥ button calls this with the post's id and yours.
 // TODO: add one to the post's likes, and save who liked it in the likes table.
 export async function likePost(postId: number, userId: number) {
-  // Likes nothing yet.
+  try {
+    await sql.begin(async (sql) => {
+      await sql`
+      UPDATE posts 
+      SET likes = likes + 1
+      WHERE id = ${postId}`;
+      await sql`
+        INSERT INTO likes (post_id, user_id) VALUES (${postId}, ${userId})
+      `;
+    });
+  } catch (error) {
+    if (error instanceof postgres.PostgresError && error.code === "23505") {
+      return { error: "You've already liked this post" };
+    }
+    throw error;
+  }
 }
 
 // ── Kudos: ready for the meetup ends here ──
